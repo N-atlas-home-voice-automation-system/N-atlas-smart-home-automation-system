@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>N-ATLaS Smart Home — Voice Assistant</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-subtle: #f0f3f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --danger: #dc2626;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #f8fafc 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 24px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 22px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 14px; }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #2563eb 0%, #0d9488 100%);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .brand h1 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand p { margin: 2px 0 0; font-size: 0.86rem; color: var(--text-muted); }
+
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .pill.live,
+    .pill.active-room {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: #86efac;
+    }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.35fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card + .card { margin-top: 18px; }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 14px;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .card-subtitle { font-size: 0.82rem; color: var(--text-soft); font-weight: 500; }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 560px) { .row-2 { grid-template-columns: 1fr; } }
+
+    .voice-box {
+      background: var(--surface-subtle);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .voice-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .voice-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-record {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-record.recording {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
+    .btn-soft {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+      padding: 8px 12px;
+      font-size: 0.82rem;
+    }
+
+    .btn-soft:hover { background: var(--surface-subtle); }
+    .btn-success { background: var(--success); color: #fff; }
+
+    .audio-preview {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .audio-preview.visible { display: flex; }
+    audio { height: 34px; max-width: 240px; }
+
+    .command-bar { display: flex; gap: 10px; margin-bottom: 14px; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+    .chip {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .chip:hover {
+      background: var(--primary-soft);
+      border-color: #bfdbfe;
+      color: var(--primary);
+    }
+
+    .feedback-box {
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      margin-top: 14px;
+    }
+
+    .feedback-box.ok { background: #f0fdf4; border-color: #bbf7d0; }
+    .feedback-box.warn { background: #fffbeb; border-color: #fde68a; }
+    .feedback-box.err { background: #fef2f2; border-color: #fecaca; }
+
+    .feedback-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .feedback-status {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .feedback-message { font-size: 0.94rem; font-weight: 600; margin: 0 0 8px; }
+
+    .parsed-tags { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.78rem; }
+
+    .tag {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      color: var(--text-muted);
+    }
+
+    .house-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--primary-soft);
+      border: 1px solid #dbeafe;
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+
+    .house-strip-title { font-size: 0.88rem; font-weight: 700; color: #1e3a8a; }
+    .house-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .room-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .room-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .room-name { font-weight: 700; font-size: 0.98rem; }
+
+    .device-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid transparent;
+      margin-bottom: 8px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .device-row:last-child { margin-bottom: 0; }
+
+    /* Unmistakable ON state without glowing room borders */
+    .device-row.on {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+    }
+
+    .device-info { display: flex; align-items: center; gap: 9px; }
+
+    .device-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .device-row.on .device-icon {
+      background: #10b981;
+      border-color: #059669;
+      color: #ffffff;
+    }
+
+    .device-name { font-size: 0.86rem; font-weight: 600; text-transform: capitalize; }
+    .device-state { font-size: 0.75rem; color: var(--text-soft); }
+
+    .device-row.on .device-state {
+      color: #047857;
+      font-weight: 700;
+    }
+
+    .mini-btn {
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      background: var(--primary-soft);
+      border-color: #93c5fd;
+      color: var(--primary);
+    }
+
+    .speed-select {
+      width: auto;
+      padding: 4px 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border-radius: 7px;
+    }
+
+    .log-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .log-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+
+    .log-item:last-child { border-bottom: none; }
+    .log-time { font-size: 0.74rem; color: var(--text-soft); white-space: nowrap; }
+
+    details {
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    summary { cursor: pointer; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+
+    pre {
+      margin: 10px 0 0;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.76rem;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-mark">NH</div>
+        <div>
+          <h1>N-ATLaS Smart Home</h1>
+          <p>Multilingual Voice &amp; Command Control • Yoruba, Hausa, Igbo &amp; English</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="modeBadge" class="pill live"><span class="dot"></span> Loading...</span>
+        <span id="summaryBadge" class="pill">0 devices active</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>Voice &amp; Command Input</span>
+            <span class="card-subtitle">Record, upload audio, or type a command</span>
+          </div>
+
+          <div class="row-2">
+            <div>
+              <label for="languageSelect">Speaker Language</label>
+              <select id="languageSelect">
+                <option value="en">English (en)</option>
+                <option value="yo">Yoruba (yo)</option>
+                <option value="ha">Hausa (ha)</option>
+                <option value="ig">Igbo (ig)</option>
+              </select>
+            </div>
+            <div>
+              <label for="verifyModeSelect">Execution Flow</label>
+              <select id="verifyModeSelect">
+                <option value="instant">Run immediately</option>
+                <option value="verify">Play &amp; verify meaning first</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="voice-box">
+            <div class="voice-top">
+              <div class="voice-buttons">
+                <button id="recordBtn" class="btn btn-record" type="button">
+                  <span>●</span>
+                  <span id="recordLabel">Start Recording</span>
+                </button>
+                <label for="audioUploadInput" class="btn btn-soft" style="margin:0; cursor:pointer;">
+                  Upload Audio
+                </label>
+                <input id="audioUploadInput" type="file" accept=".wav,.m4a,.mp3,.ogg,audio/*" style="display:none;" />
+              </div>
+              <span id="voiceStatus" class="card-subtitle">No audio loaded</span>
+            </div>
+
+            <div id="audioPreview" class="audio-preview">
+              <audio id="audioPlayer" controls></audio>
+              <button id="sendVoiceBtn" class="btn btn-primary" type="button" style="padding:8px 14px; font-size:0.84rem;">
+                Send Audio
+              </button>
+            </div>
+          </div>
+
+          <label for="commandInput">Command Text (or transcribed speech)</label>
+          <div class="command-bar">
+            <input
+              id="commandInput"
+              type="text"
+              placeholder='e.g. "Turn on the light in the house" or "Turn on the gas cooker in the kitchen"'
+            />
+            <button id="sendBtn" class="btn btn-primary" type="button">Run</button>
+          </div>
+
+          <div id="pendingBar" style="display:none; margin-bottom:12px; padding:10px 12px; border-radius:10px; background:#eff6ff; border:1px solid #bfdbfe; align-items:center; justify-content:space-between; gap:10px;">
+            <span style="font-size:0.84rem; font-weight:600; color:#1e3a8a;">Transcript verified — execute command now?</span>
+            <button id="confirmApplyBtn" class="btn btn-success" type="button" style="padding:7px 14px; font-size:0.82rem;">Apply Command</button>
+          </div>
+
+          <label>Quick Demo Scenarios (Click to test)</label>
+          <div class="chips">
+            <button class="chip" type="button" data-cmd="Turn on the light in the house" data-lang="en">Whole house light (EN)</button>
+            <button class="chip" type="button" data-cmd="Turn on the fan in the living room and bedroom" data-lang="en">Living room + bedroom fan (EN)</button>
+            <button class="chip" type="button" data-cmd="Turn on the gas cooker in the kitchen" data-lang="en">Kitchen gas cooker (EN)</button>
+            <button class="chip" type="button" data-cmd="Pa ina ninu yara mi" data-lang="yo">Pa ina ninu yara mi (YO)</button>
+            <button class="chip" type="button" data-cmd="Kashe fitila a dakin kwana" data-lang="ha">Kashe fitila a dakin kwana (HA)</button>
+            <button class="chip" type="button" data-cmd="Gbanye oku n'ulo nri" data-lang="ig">Gbanye oku n'ulo nri (IG)</button>
+            <button class="chip" type="button" data-cmd="Turn off the light" data-lang="en">Missing room test</button>
+          </div>
+
+          <div id="feedbackBox" class="feedback-box">
+            <div class="feedback-header">
+              <span id="feedbackStatus" class="feedback-status">Ready</span>
+              <span id="feedbackSource" class="card-subtitle">Waiting for a command</span>
+            </div>
+            <p id="feedbackMessage" class="feedback-message">Speak, upload an audio file, or enter a command to see the interpreted action and home response.</p>
+            <div id="parsedTags" class="parsed-tags"></div>
+          </div>
+
+          <details>
+            <summary>Developer &amp; Latency Telemetry (JSON)</summary>
+            <pre id="rawJson">{}</pre>
+          </details>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Recent Activity</span>
+            <button id="clearLogBtn" class="btn btn-soft" type="button">Clear</button>
+          </div>
+          <ul id="activityLog" class="log-list">
+            <li class="log-item">
+              <span>No commands run yet.</span>
+              <span class="log-time">--:--</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Home Overview (Living Room, Bedroom &amp; Kitchen)</span>
+          <button id="resetHomeBtn" class="btn btn-soft" type="button">Reset All Off</button>
+        </div>
+
+        <div class="house-strip">
+          <span class="house-strip-title">Whole-House Quick Actions</span>
+          <div class="house-buttons">
+            <button class="btn btn-soft" type="button" onclick="runPreset('Turn on the light in the house', 'en')">All Lights On</button>
+            <button class="btn btn-soft" type="button" onclick="runPreset('Turn off the light in the house', 'en')">All Lights Off</button>
+            <button class="btn btn-soft" type="button" onclick="runPreset('Turn off the fan in the house', 'en')">All Fans Off</button>
+          </div>
+        </div>
+
+        <div id="roomsGrid" class="rooms-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ROOMS = [
+      { id: "living_room", label: "Living Room", devices: ["light", "fan", "tv"] },
+      { id: "bedroom", label: "Bedroom", devices: ["light", "fan", "tv"] },
+      { id: "kitchen", label: "Kitchen", devices: ["light", "gas_cooker", "microwave"] }
+    ];
+
+    let homeState = {};
+    let pendingText = null;
+    let pendingLang = null;
+
+    let isRecording = false;
+    let audioCtx = null;
+    let mediaStream = null;
+    let scriptNode = null;
+    let pcmChunks = [];
+    let recordedWavBlob = null;
+
+    function initDefaultState() {
+      homeState = {};
+      ROOMS.forEach((r) => {
+        homeState[r.id] = {};
+        r.devices.forEach((d) => {
+          homeState[r.id][d] = { on: false, level: 0 };
+        });
+      });
+    }
+
+    function formatDeviceLabel(dev) {
+      return dev.replace(/_/g, " ");
+    }
+
+    function deviceIcon(dev) {
+      if (dev === "light") return "💡";
+      if (dev === "fan") return "✳";
+      if (dev === "gas_cooker") return "🔥";
+      if (dev === "microwave") return "♨";
+      return "📺";
+    }
+
+    function renderHome() {
+      const grid = document.getElementById("roomsGrid");
+      grid.innerHTML = "";
+      let activeCount = 0;
+
+      ROOMS.forEach((room) => {
+        const rState = homeState[room.id] || {};
+        const anyLightOn = Boolean(rState.light && rState.light.on);
+
+        const card = document.createElement("div");
+        card.className = "room-card";
+
+        const header = document.createElement("div");
+        header.className = "room-header";
+        header.innerHTML = `
+          <span class="room-name">${room.label}</span>
+          <span class="pill ${anyLightOn ? "active-room" : ""}" style="padding:4px 9px; font-size:0.72rem;">${anyLightOn ? "● Light ON" : "Standby"}</span>
+        `;
+        card.appendChild(header);
+
+        room.devices.forEach((dev) => {
+          const st = rState[dev] || { on: false, level: 0 };
+          if (st.on) activeCount += 1;
+
+          const row = document.createElement("div");
+          row.className = `device-row ${dev} ${st.on ? "on" : "off"}`;
+
+          const levelText = st.on
+            ? (dev === "fan" ? `Speed ${st.level}` : (dev === "gas_cooker" ? `Level ${st.level}` : ""))
+            : "";
+
+          const devLabel = formatDeviceLabel(dev);
+
+          let controlHtml = "";
+          if (dev === "fan") {
+            const currentSpeed = st.on ? st.level : 0;
+            const opts = [0, 1, 2, 3, 4, 5].map((sp) => {
+              const label = sp === 0 ? "Off" : `Spd ${sp}`;
+              const sel = currentSpeed === sp ? "selected" : "";
+              return `<option value="${sp}" ${sel}>${label}</option>`;
+            }).join("");
+            controlHtml = `<select class="speed-select" aria-label="Fan speed">${opts}</select>`;
+          } else {
+            controlHtml = `<button class="mini-btn" type="button">${st.on ? "Off" : "On"}</button>`;
+          }
+
+          row.innerHTML = `
+            <div class="device-info">
+              <div class="device-icon">${deviceIcon(dev)}</div>
+              <div>
+                <div class="device-name">${devLabel}</div>
+                <div class="device-state">${st.on ? (levelText ? `ON • ${levelText}` : "ON") : "OFF"}</div>
+              </div>
+            </div>
+            ${controlHtml}
+          `;
+
+          if (dev === "fan") {
+            row.querySelector("select").addEventListener("change", (e) => {
+              const sp = Number(e.target.value);
+              const cmdText = sp === 0
+                ? `Turn off the fan in the ${room.label.toLowerCase()}`
+                : `Set the fan to ${sp} in the ${room.label.toLowerCase()}`;
+              submitCommand(cmdText, "en", true);
+            });
+          } else {
+            row.querySelector("button").addEventListener("click", () => {
+              const action = st.on ? "Turn off" : "Turn on";
+              submitCommand(`${action} the ${devLabel} in the ${room.label.toLowerCase()}`, "en", true);
+            });
+          }
+
+          card.appendChild(row);
+        });
+
+        grid.appendChild(card);
+      });
+
+      document.getElementById("summaryBadge").textContent = `${activeCount} device${activeCount === 1 ? "" : "s"} active`;
+    }
+
+    function applyStatesFromBackend(states) {
+      if (!Array.isArray(states)) return;
+      states.forEach((s) => {
+        if (homeState[s.location] && homeState[s.location][s.device]) {
+          homeState[s.location][s.device] = {
+            on: Boolean(s.on),
+            level: Number(s.level || 0)
+          };
+        }
+      });
+      renderHome();
+    }
+
+    async function refreshStateAndMeta() {
+      try {
+        const [stRes, metaRes] = await Promise.all([fetch("/api/state"), fetch("/api/meta")]);
+        if (stRes.ok) {
+          applyStatesFromBackend(await stRes.json());
+        }
+        if (metaRes.ok) {
+          const m = await metaRes.json();
+          const badge = document.getElementById("modeBadge");
+          const label = m.mode === "n-atlas-with-fallback"
+            ? "N-ATLaS + Fallback"
+            : "Offline Keyword Mode";
+          badge.innerHTML = `<span class="dot"></span> ${label}`;
+        }
+      } catch (_) {
+        document.getElementById("modeBadge").innerHTML = `<span class="dot"></span> Preview Mode`;
+      }
+    }
+
+    function addLog(text, status) {
+      const list = document.getElementById("activityLog");
+      if (list.children.length === 1 && list.children[0].textContent.includes("No commands run yet")) {
+        list.innerHTML = "";
+      }
+      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const li = document.createElement("li");
+      li.className = "log-item";
+      li.innerHTML = `
+        <span><strong>${escapeHtml(status)}:</strong> ${escapeHtml(text)}</span>
+        <span class="log-time">${now}</span>
+      `;
+      list.prepend(li);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function showFeedback(kind, statusLabel, sourceLabel, message, cmdObj, rawObj) {
+      const box = document.getElementById("feedbackBox");
+      box.className = `feedback-box ${kind || ""}`;
+      document.getElementById("feedbackStatus").textContent = statusLabel || "Info";
+      document.getElementById("feedbackSource").textContent = sourceLabel || "";
+      document.getElementById("feedbackMessage").textContent = message || "";
+
+      const tagsEl = document.getElementById("parsedTags");
+      tagsEl.innerHTML = "";
+      if (cmdObj && typeof cmdObj === "object") {
+        const locStr = Array.isArray(cmdObj.location) ? cmdObj.location.join(", ") : (cmdObj.location || "none");
+        const pairs = [
+          ["Intent", cmdObj.intent || "none"],
+          ["Device", cmdObj.device ? formatDeviceLabel(cmdObj.device) : "none"],
+          ["Room", locStr],
+          ["Level", cmdObj.value ?? "default"],
+          ["Lang", cmdObj.language || "auto"]
+        ];
+        pairs.forEach(([k, v]) => {
+          const span = document.createElement("span");
+          span.className = "tag";
+          span.textContent = `${k}: ${v}`;
+          tagsEl.appendChild(span);
+        });
+      }
+
+      document.getElementById("rawJson").textContent = JSON.stringify(rawObj || {}, null, 2);
+    }
+
+    async function submitCommand(text, forcedLang = null, forceRun = false) {
+      const trimmed = (text || "").trim();
+      if (!trimmed) {
+        showFeedback("warn", "Missing Input", "UI", "Please speak, upload audio, or type a command first.", null, {});
+        return;
+      }
+
+      const lang = forcedLang || document.getElementById("languageSelect").value || "en";
+      const mode = document.getElementById("verifyModeSelect").value;
+
+      if (!forceRun && mode === "verify") {
+        pendingText = trimmed;
+        pendingLang = lang;
+        document.getElementById("pendingBar").style.display = "flex";
+        showFeedback(
+          "warn",
+          "Verify Meaning",
+          "Presentation Preview",
+          `Text to run: "${trimmed}" (Language: ${lang.toUpperCase()}). Confirm meaning, then click Apply Command.`,
+          null,
+          { pending_text: trimmed, language: lang }
+        );
+        return;
+      }
+
+      document.getElementById("pendingBar").style.display = "none";
+      pendingText = null;
+      pendingLang = null;
+
+      try {
+        const res = await fetch("/api/command", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: trimmed, language: lang })
+        });
+        const data = await res.json();
+        await refreshStateAndMeta();
+
+        const kind = data.status === "executed" ? "ok" : (data.status === "clarify" ? "warn" : "err");
+        const ms = data.timing_ms && data.timing_ms.total_ms ? ` • ${data.timing_ms.total_ms} ms` : "";
+        showFeedback(
+          kind,
+          data.status || "info",
+          `Parser: ${data.parser || "system"}${ms}`,
+          data.message || "Done.",
+          data.command,
+          data
+        );
+        addLog(`${trimmed} → ${data.message || data.status}`, data.status || "info");
+      } catch (err) {
+        showFeedback("err", "Backend Error", "Network", "Could not reach FastAPI backend (/api/command).", null, { error: String(err) });
+      }
+    }
+
+    function runPreset(cmdText, lang) {
+      document.getElementById("commandInput").value = cmdText;
+      if (lang) document.getElementById("languageSelect").value = lang;
+      submitCommand(cmdText, lang, true);
+    }
+
+    function attachAudioBlob(blob, labelText) {
+      recordedWavBlob = blob;
+      const url = URL.createObjectURL(blob);
+      document.getElementById("audioPlayer").src = url;
+      document.getElementById("audioPreview").classList.add("visible");
+      document.getElementById("voiceStatus").textContent = labelText;
+    }
+
+    function encodeWav(chunks, inputSampleRate) {
+      const targetRate = 16000;
+      const totalLen = chunks.reduce((acc, c) => acc + c.length, 0);
+      const merged = new Float32Array(totalLen);
+      let offset = 0;
+      for (const c of chunks) {
+        merged.set(c, offset);
+        offset += c.length;
+      }
+
+      const ratio = inputSampleRate / targetRate;
+      const newLen = Math.round(merged.length / ratio);
+      const downsampled = new Float32Array(newLen);
+      for (let i = 0; i < newLen; i++) {
+        downsampled[i] = merged[Math.min(merged.length - 1, Math.round(i * ratio))];
+      }
+
+      const buffer = new ArrayBuffer(44 + downsampled.length * 2);
+      const view = new DataView(buffer);
+      const writeStr = (pos, s) => {
+        for (let i = 0; i < s.length; i++) view.setUint8(pos + i, s.charCodeAt(i));
+      };
+
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + downsampled.length * 2, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, targetRate, true);
+      view.setUint32(28, targetRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, downsampled.length * 2, true);
+
+      let idx = 44;
+      for (let i = 0; i < downsampled.length; i++, idx += 2) {
+        const s = Math.max(-1, Math.min(1, downsampled[i]));
+        view.setInt16(idx, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+      }
+      return new Blob([buffer], { type: "audio/wav" });
+    }
+
+    async function toggleRecording() {
+      const btn = document.getElementById("recordBtn");
+      const label = document.getElementById("recordLabel");
+      const status = document.getElementById("voiceStatus");
+
+      if (isRecording) {
+        isRecording = false;
+        btn.classList.remove("recording");
+        label.textContent = "Start Recording";
+        if (scriptNode) scriptNode.disconnect();
+        if (mediaStream) mediaStream.getTracks().forEach((t) => t.stop());
+        const rate = audioCtx ? audioCtx.sampleRate : 16000;
+        if (audioCtx) await audioCtx.close();
+
+        const wav = encodeWav(pcmChunks, rate);
+        attachAudioBlob(wav, "WAV audio recorded — play or click Send Audio");
+        return;
+      }
+
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioCtx.createMediaStreamSource(mediaStream);
+        scriptNode = audioCtx.createScriptProcessor(4096, 1, 1);
+        pcmChunks = [];
+
+        scriptNode.onaudioprocess = (e) => {
+          if (!isRecording) return;
+          pcmChunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+        };
+
+        source.connect(scriptNode);
+        scriptNode.connect(audioCtx.destination);
+        isRecording = true;
+
+        btn.classList.add("recording");
+        label.textContent = "Stop Recording";
+        status.textContent = "Listening... speak clearly into microphone";
+      } catch (err) {
+        status.textContent = "Mic blocked — upload audio or type command";
+        showFeedback("warn", "Microphone", "Browser", "Could not access microphone. You can upload an audio file or type a command.", null, { error: String(err) });
+      }
+    }
+
+    document.getElementById("audioUploadInput").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById("voiceStatus");
+      statusEl.textContent = `Decoding ${file.name}...`;
+      try {
+        const arrBuf = await file.arrayBuffer();
+        const decodeCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const decoded = await decodeCtx.decodeAudioData(arrBuf);
+        await decodeCtx.close();
+        const mono = decoded.getChannelData(0);
+        const wavBlob = encodeWav([new Float32Array(mono)], decoded.sampleRate);
+        attachAudioBlob(wavBlob, `Loaded ${file.name} (converted to WAV) — play or click Send Audio`);
+      } catch (_) {
+        attachAudioBlob(file, `Loaded file: ${file.name} — play or click Send Audio`);
+      }
+      e.target.value = "";
+    });
+
+    async function sendRecordedWav() {
+      if (!recordedWavBlob) return;
+      const status = document.getElementById("voiceStatus");
+      const lang = document.getElementById("languageSelect").value || "en";
+      const mode = document.getElementById("verifyModeSelect").value;
+
+      const form = new FormData();
+      form.append("language", lang);
+      form.append("audio", recordedWavBlob, "recording.wav");
+
+      if (mode === "verify") {
+        status.textContent = "Transcribing audio for verification...";
+        try {
+          const res = await fetch("/api/transcribe", { method: "POST", body: form });
+          const data = await res.json();
+          if (data.status === "ok" && data.transcript) {
+            document.getElementById("commandInput").value = data.transcript;
+            pendingText = data.transcript;
+            pendingLang = lang;
+            document.getElementById("pendingBar").style.display = "flex";
+            status.textContent = `ASR heard: "${data.transcript}"`;
+            showFeedback("warn", "Verify Meaning", `ASR (${data.asr_ms} ms)`, `Heard: "${data.transcript}". Verify meaning and click Apply Command.`, null, data);
+            return;
+          }
+          showFeedback("err", "ASR Failed", "ASR", data.message || "Could not transcribe audio.", null, data);
+        } catch (err) {
+          showFeedback("err", "ASR Error", "Network", "Could not reach /api/transcribe.", null, { error: String(err) });
+        }
+        return;
+      }
+
+      status.textContent = "Running ASR + command pipeline...";
+      try {
+        const res = await fetch("/api/voice", { method: "POST", body: form });
+        const data = await res.json();
+        if (data.transcript) {
+          document.getElementById("commandInput").value = data.transcript;
+          status.textContent = `Heard: "${data.transcript}"`;
+        } else {
+          status.textContent = "Audio processed";
+        }
+        await refreshStateAndMeta();
+
+        const kind = data.status === "executed" ? "ok" : (data.status === "clarify" ? "warn" : "err");
+        const ms = data.timing_ms && data.timing_ms.total_ms ? ` • ${data.timing_ms.total_ms} ms` : "";
+        showFeedback(
+          kind,
+          data.status || "info",
+          `ASR + ${data.parser || "parser"}${ms}`,
+          data.message || "Done.",
+          data.command,
+          data
+        );
+        addLog(`[Voice] ${data.transcript || "(audio)"} → ${data.message || data.status}`, data.status || "info");
+      } catch (err) {
+        status.textContent = "Voice request failed";
+        showFeedback("err", "Voice Error", "Network", "Could not reach /api/voice.", null, { error: String(err) });
+      }
+    }
+
+    document.getElementById("recordBtn").addEventListener("click", toggleRecording);
+    document.getElementById("sendVoiceBtn").addEventListener("click", sendRecordedWav);
+    document.getElementById("sendBtn").addEventListener("click", () => {
+      submitCommand(document.getElementById("commandInput").value);
+    });
+    document.getElementById("commandInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") submitCommand(e.target.value);
+    });
+    document.getElementById("confirmApplyBtn").addEventListener("click", () => {
+      if (pendingText) {
+        submitCommand(pendingText, pendingLang, true);
+      }
+    });
+    document.getElementById("clearLogBtn").addEventListener("click", () => {
+      document.getElementById("activityLog").innerHTML = '<li class="log-item"><span>Log cleared.</span><span class="log-time">--:--</span></li>';
+    });
+    document.getElementById("resetHomeBtn").addEventListener("click", async () => {
+      try { await fetch("/api/reset", { method: "POST" }); } catch (_) {}
+      initDefaultState();
+      renderHome();
+      addLog("Reset all rooms and devices to OFF", "reset");
+    });
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const cmd = chip.getAttribute("data-cmd");
+        const lang = chip.getAttribute("data-lang");
+        document.getElementById("commandInput").value = cmd;
+        if (lang) document.getElementById("languageSelect").value = lang;
+        submitCommand(cmd, lang);
+      });
+    });
+
+    initDefaultState();
+    renderHome();
+    refreshStateAndMeta();
+  </script>
+</body>
+</html>
