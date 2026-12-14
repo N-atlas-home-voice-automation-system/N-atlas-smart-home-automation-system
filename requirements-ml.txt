@@ -1,0 +1,4 @@
+# Only needed for speech recognition (large download; gated models need HF_TOKEN)
+transformers>=4.40
+torch
+numpy
