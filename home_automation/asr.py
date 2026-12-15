@@ -7,6 +7,7 @@ NCAIR publishes one ASR model per language, so the speaker's language choice
 selects the model. The models are gated on Hugging Face: accept the terms on each
 model page, then set HF_TOKEN (or run `hf auth login`).
 Needs: pip install -r requirements-ml.txt
+The public entry point is transcribe; helper functions below handle decoding and model selection
 """
 
 from __future__ import annotations
